@@ -1,0 +1,4 @@
+node_modulea/
+dist/
+.env
+*.log
