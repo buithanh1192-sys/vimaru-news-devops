@@ -1,0 +1,33 @@
+services:
+  auth-service:
+    build: ./auth-service
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?thieu ADMIN_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?thieu JWT_SECRET}
+      JWT_EXPIRES_IN: 2h
+    ports:
+      - "${BIND_IP:-0.0.0.0}:5000:5000"
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?thieu JWT_SECRET}
+    volumes:
+      - ./backend/data:/app/data
+    ports:
+      - "${BIND_IP:-0.0.0.0}:4000:4000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:4000/api}
+        VITE_AUTH_BASE_URL: ${VITE_AUTH_BASE_URL:-http://localhost:5000/api}
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - backend
+      - auth-service
+    restart: unless-stopped
